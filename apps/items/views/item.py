@@ -1,6 +1,10 @@
-from ..serializers.item import CreateItemSerializer, ReadItemSerializer
+from ..serializers.item import (
+    CreateItemSerializer,
+    ReadItemSerializer,
+    UpdateItemSerializer,
+)
 from ..models.item import Item
-from ..throttles import CreateItemThrottle
+from ..throttles import CreateItemThrottle, UpdateItemThrottle
 from rest_framework.permissions import IsAuthenticated
 from ..permissions import IsArtisan
 from rest_framework import generics
@@ -29,6 +33,29 @@ class CreateItemAPIView(generics.CreateAPIView):
         ).data
 
         return Response(read_item, status=status.HTTP_201_CREATED, headers=headers)
+
+
+class UpdateItemAPIView(generics.UpdateAPIView):
+    serializer_class = UpdateItemSerializer
+    lookup_field = "pk"
+    throttle_classes = [UpdateItemThrottle]
+    permission_classes = [IsAuthenticated, IsArtisan]
+
+    def get_queryset(self):
+        return Item.objects.filter(storefront__artisan__user=self.request.user)
+
+    def update(self, request, *args, **kwargs):
+        partial = kwargs.pop("partial", False)
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, data=request.data, partial=partial)
+        serializer.is_valid(raise_exception=True)
+        self.perform_update(serializer)
+
+        read_item = ReadItemSerializer(
+            serializer.instance, context=self.get_serializer_context()
+        ).data
+
+        return Response(read_item, status=status.HTTP_200_OK)
 
 
 class AllStorefrontItemsAPIView(generics.ListAPIView):

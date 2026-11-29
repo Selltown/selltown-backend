@@ -9,6 +9,13 @@ class CreateItemSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
 
+class UpdateItemSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Item
+        fields = ["name", "price", "description", "status"]
+
+
 class ReadItemSerializer(serializers.ModelSerializer):
     item_id = serializers.UUIDField(source="id", read_only=True)
     item_name = serializers.ReadOnlyField(source="name", read_only=True)
