@@ -2,7 +2,11 @@ from ..models.user import CustomUser
 from rest_framework.response import Response
 from rest_framework.exceptions import NotFound
 from rest_framework import status
-from ..serializers.user import CreateUserSerializer, UpdateUserSerializer
+from ..serializers.user import (
+    CreateUserSerializer,
+    UpdateUserSerializer,
+    SendOtpSerializer,
+)
 from ..throttles import RegistrationThrottle
 from ..services.otp.arkesel import send_otp, ArkeselError, verify_otp
 from rest_framework import generics
@@ -212,3 +216,67 @@ class LogoutView(generics.GenericAPIView):
                 {"detail": "Invalid or expired token."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+
+
+# VERIFYING A NEWLY UPDATED PHONE NUMBER
+class OtpDeliveryAPIView(generics.GenericAPIView):
+    serializer_class = SendOtpSerializer
+    throttle_classes = [OTPThrottle]
+
+    def post(self, request):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            data = send_otp(serializer.validated_data["phone_number"])
+            return Response(
+                {
+                    "detail": "OTP sent successfully.",
+                    "ussd_code": data.get("ussd_code"),
+                },
+                status=status.HTTP_200_OK,
+            )
+
+        except ArkeselError, NotFound:
+            return Response(
+                {
+                    "detail": "We could not send the verification code. Please try again later."
+                },
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+
+class PhoneNumberVerificationOTPView(generics.GenericAPIView):
+    serializer_class = VerifyOtpSerializer
+    throttle_classes = [OTPThrottle]
+
+    def post(self, request):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            verified = verify_otp(
+                phone_number=serializer.validated_data["phone_number"],
+                code=serializer.validated_data["code"],
+            )
+
+        except ArkeselError:
+            return Response(
+                {
+                    "detail": "We could not complete the verification. Please try again later."
+                },
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        if not verified:
+            return Response(
+                {"detail": "Invalid or expired OTP."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        return Response(
+            {
+                "detail": "Phone number has been verified.",
+            },
+            status=status.HTTP_200_OK,
+        )

@@ -6,6 +6,8 @@ from .views.user import (
     ResendOTPView,
     LogoutView,
     UpdateUserAPIView,
+    OtpDeliveryAPIView,
+    PhoneNumberVerificationOTPView,
 )
 from .views.password_reset import (
     PasswordResetRequestAPIView,
@@ -37,4 +39,11 @@ urlpatterns = [
         name="password-reset-confirm",
     ),
     path("change-password/", ChangePasswordAPIView.as_view(), name="change-password"),
+    # verifying a newly updated phone number
+    path("send-otp/", OtpDeliveryAPIView.as_view(), name="send-otp"),
+    path(
+        "phone-number-verification/",
+        PhoneNumberVerificationOTPView.as_view(),
+        name="verify-phone-number",
+    ),
 ]

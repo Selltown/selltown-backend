@@ -3,7 +3,6 @@ from ...crafts.models import Craft
 from ..models.user import CustomUser
 import logging
 from ...locations.models import Location
-from ..models.artisan import ArtisanProfile
 from ...locations.serializers import LocationSerializer
 from django.db import transaction
 
@@ -172,3 +171,7 @@ class ReadCustomerSerializer(serializers.ModelSerializer):
     class Meta:
         model = CustomUser
         fields = ["user_id", "phone_number", "name", "is_phone_verified"]
+
+
+class SendOtpSerializer(serializers.Serializer):
+    phone_number = serializers.CharField()
