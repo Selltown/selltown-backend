@@ -2,6 +2,7 @@ from ..serializers.item import (
     CreateItemSerializer,
     ReadItemSerializer,
     UpdateItemSerializer,
+    RetrieveItemSerializer,
 )
 from ..models.item import Item
 from ..throttles import CreateItemThrottle, UpdateItemThrottle
@@ -33,6 +34,24 @@ class CreateItemAPIView(generics.CreateAPIView):
         ).data
 
         return Response(read_item, status=status.HTTP_201_CREATED, headers=headers)
+
+
+class RetrieveItemAPIView(generics.RetrieveAPIView):
+    serializer_class = RetrieveItemSerializer
+    queryset = Item.objects.select_related("storefront", "status")
+    lookup_field = "pk"
+    throttle_classes = []
+    permission_classes = [IsAuthenticated]
+
+    def retrieve(self, request, *args, **kwargs):
+        instance = self.get_object()
+        serializer = self.get_serializer(instance)
+
+        read_item = ReadItemSerializer(
+            serializer.instance, context=self.get_serializer_context()
+        ).data
+
+        return Response(read_item, status=status.HTTP_200_OK)
 
 
 class UpdateItemAPIView(generics.UpdateAPIView):

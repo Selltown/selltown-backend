@@ -9,6 +9,13 @@ class CreateItemSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
 
+class RetrieveItemSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Item
+        fields = "__all__"
+
+
 class UpdateItemSerializer(serializers.ModelSerializer):
 
     class Meta:
