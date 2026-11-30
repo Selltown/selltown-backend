@@ -17,7 +17,13 @@ from ..serializers.authentication import (
     LogoutSerializer,
 )
 from ..serializers.user import ReadArtisanSerializer, ReadCustomerSerializer
-from ..throttles import LoginThrottle, OTPThrottle, LogoutThrottle, UpdateUserThrottle
+from ..throttles import (
+    LoginThrottle,
+    SendOTPThrottle,
+    VerifyOTPThrottle,
+    LogoutThrottle,
+    UpdateUserThrottle,
+)
 from rest_framework.exceptions import AuthenticationFailed
 from ..services.user import get_user_data
 from ..services.authentication import (
@@ -127,7 +133,7 @@ class LoginView(generics.GenericAPIView):
 
 class VerifyOTPView(generics.GenericAPIView):
     serializer_class = VerifyOtpSerializer
-    throttle_classes = [OTPThrottle]
+    throttle_classes = [VerifyOTPThrottle]
 
     def post(self, request):
         serializer = self.get_serializer(data=request.data)
@@ -171,7 +177,7 @@ class VerifyOTPView(generics.GenericAPIView):
 
 class ResendOTPView(generics.GenericAPIView):
     serializer_class = ResendOtpSerializer
-    throttle_classes = [OTPThrottle]
+    throttle_classes = [SendOTPThrottle]
 
     def post(self, request):
         serializer = self.get_serializer(data=request.data)
@@ -221,7 +227,7 @@ class LogoutView(generics.GenericAPIView):
 # VERIFYING A NEWLY UPDATED PHONE NUMBER
 class OtpDeliveryAPIView(generics.GenericAPIView):
     serializer_class = SendOtpSerializer
-    throttle_classes = [OTPThrottle]
+    throttle_classes = [SendOTPThrottle]
 
     def post(self, request):
         serializer = self.get_serializer(data=request.data)
@@ -248,7 +254,7 @@ class OtpDeliveryAPIView(generics.GenericAPIView):
 
 class PhoneNumberVerificationOTPView(generics.GenericAPIView):
     serializer_class = VerifyOtpSerializer
-    throttle_classes = [OTPThrottle]
+    throttle_classes = [VerifyOTPThrottle]
 
     def post(self, request):
         serializer = self.get_serializer(data=request.data)

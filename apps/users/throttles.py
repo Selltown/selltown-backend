@@ -10,8 +10,12 @@ class LoginThrottle(FormattedThrottleMixin, AnonRateThrottle):
     scope = "login"
 
 
-class OTPThrottle(FormattedThrottleMixin, AnonRateThrottle):
-    scope = "otp"
+class SendOTPThrottle(FormattedThrottleMixin, AnonRateThrottle):
+    scope = "send_otp"
+
+
+class VerifyOTPThrottle(FormattedThrottleMixin, AnonRateThrottle):
+    scope = "verify_otp"
 
 
 class LogoutThrottle(FormattedThrottleMixin, UserRateThrottle):
