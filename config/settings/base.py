@@ -174,6 +174,7 @@ REST_FRAMEWORK = {
         "create_item": "5/minute",
         "update_item": "5/minute",
         "update_user": "5/minute",
+        "delete_user": "3/minute",
     },
     "EXCEPTION_HANDLER": "apps.common.exceptions.base.custom_exception_handler",
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",

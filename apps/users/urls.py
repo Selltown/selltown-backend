@@ -8,6 +8,7 @@ from .views.user import (
     UpdateUserAPIView,
     OtpDeliveryAPIView,
     PhoneNumberVerificationOTPView,
+    DeleteUserAPIView,
 )
 from .views.password_reset import (
     PasswordResetRequestAPIView,
@@ -23,6 +24,7 @@ urlpatterns = [
     path("resend-otp/", ResendOTPView.as_view(), name="resend-otp"),
     path("logout/", LogoutView.as_view(), name="logout"),
     path("update/", UpdateUserAPIView.as_view(), name="update-user"),
+    path("delete/", DeleteUserAPIView.as_view(), name="delete-user"),
     path(
         "password-reset/request/",
         PasswordResetRequestAPIView.as_view(),
