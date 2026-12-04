@@ -5,6 +5,7 @@ from .views import (
     RetrieveStorefrontBySlugAPIView,
     CheckStorefrontNameAPIView,
     UpdateStorefrontAPIView,
+    DeleteStorefrontAPIView,
 )
 
 urlpatterns = [
@@ -24,5 +25,10 @@ urlpatterns = [
         "<uuid:pk>/update/",
         UpdateStorefrontAPIView.as_view(),
         name="update-storefront",
+    ),
+    path(
+        "<uuid:pk>/delete/",
+        DeleteStorefrontAPIView.as_view(),
+        name="delete-storefront",
     ),
 ]

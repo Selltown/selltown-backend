@@ -8,7 +8,11 @@ from .serializers import (
 from .models import Storefront
 from rest_framework.permissions import IsAuthenticated
 from .permissions import IsArtisan
-from .throttles import CreateStorefrontThrottle
+from .throttles import (
+    CreateStorefrontThrottle,
+    UpdateStorefrontThrottle,
+    DeleteStorefrontThrottle,
+)
 from ..common.pagination import StandardResultSetPagination
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -52,7 +56,7 @@ class CreateStorefrontAPIView(generics.CreateAPIView):
 class UpdateStorefrontAPIView(generics.UpdateAPIView):
     serializer_class = UpdateStorefrontSerializer
     permission_classes = [IsAuthenticated, IsArtisan]
-    throttle_classes = [CreateStorefrontThrottle]
+    throttle_classes = [UpdateStorefrontThrottle]
 
     def get_queryset(self):
         return Storefront.objects.filter(artisan__user=self.request.user)
@@ -88,6 +92,14 @@ class RetrieveStorefrontBySlugAPIView(generics.RetrieveAPIView):
             },
             status=status.HTTP_200_OK,
         )
+
+
+class DeleteStorefrontAPIView(generics.DestroyAPIView):
+    permission_classes = [IsAuthenticated, IsArtisan]
+    throttle_classes = [DeleteStorefrontThrottle]
+
+    def get_queryset(self):
+        return Storefront.objects.filter(artisan__user=self.request.user)
 
 
 class CheckStorefrontNameAPIView(APIView):
