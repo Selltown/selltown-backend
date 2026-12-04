@@ -23,6 +23,7 @@ from ..throttles import (
     VerifyOTPThrottle,
     LogoutThrottle,
     UpdateUserThrottle,
+    DeleteUserThrottle,
 )
 from rest_framework.exceptions import AuthenticationFailed
 from ..services.user import get_user_data
@@ -97,6 +98,16 @@ class UpdateUserAPIView(generics.UpdateAPIView):
             )
 
         return Response(data, status=status.HTTP_200_OK)
+
+
+class DeleteUserAPIView(generics.DestroyAPIView):
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [DeleteUserThrottle]
+
+    def get_object(self):
+        obj = self.request.user
+        self.check_object_permissions(self.request, obj)
+        return obj
 
 
 class LoginView(generics.GenericAPIView):

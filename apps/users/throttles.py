@@ -40,3 +40,7 @@ class ChangePasswordThrottle(FormattedThrottleMixin, UserRateThrottle):
 
 class UpdateUserThrottle(FormattedThrottleMixin, UserRateThrottle):
     scope = "update_user"
+
+
+class DeleteUserThrottle(FormattedThrottleMixin, UserRateThrottle):
+    scope = "delete_user"
