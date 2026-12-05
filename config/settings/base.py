@@ -171,6 +171,8 @@ REST_FRAMEWORK = {
         "password_reset_confirm": "5/hour",
         "change_password": "5/hour",
         "create_storefront": "5/minute",
+        "update_storefront": "5/minute",
+        "delete_storefront": "3/minute",
         "create_item": "5/minute",
         "update_item": "5/minute",
         "delete_item": "3/minute",
