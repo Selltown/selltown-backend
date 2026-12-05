@@ -173,6 +173,7 @@ REST_FRAMEWORK = {
         "create_storefront": "5/minute",
         "create_item": "5/minute",
         "update_item": "5/minute",
+        "delete_item": "3/minute",
         "update_user": "5/minute",
         "delete_user": "3/minute",
     },

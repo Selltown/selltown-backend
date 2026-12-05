@@ -5,7 +5,7 @@ from ..serializers.item import (
     RetrieveItemSerializer,
 )
 from ..models.item import Item
-from ..throttles import CreateItemThrottle, UpdateItemThrottle
+from ..throttles import CreateItemThrottle, UpdateItemThrottle, DeleteItemThrottle
 from rest_framework.permissions import IsAuthenticated
 from ..permissions import IsArtisan
 from rest_framework import generics
@@ -75,6 +75,14 @@ class UpdateItemAPIView(generics.UpdateAPIView):
         ).data
 
         return Response(read_item, status=status.HTTP_200_OK)
+
+
+class DeleteItemAPIView(generics.DestroyAPIView):
+    throttle_classes = [DeleteItemThrottle]
+    permission_classes = [IsAuthenticated, IsArtisan]
+
+    def get_queryset(self):
+        return Item.objects.filter(storefront__artisan__user=self.request.user)
 
 
 class AllStorefrontItemsAPIView(generics.ListAPIView):
