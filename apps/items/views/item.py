@@ -14,6 +14,7 @@ from rest_framework import status
 from django.shortcuts import get_object_or_404
 from ...common.pagination import StandardResultSetPagination
 from ...storefronts.models.storefront_slug import StorefrontSlug
+from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 
 
 class CreateItemAPIView(generics.CreateAPIView):
@@ -21,6 +22,7 @@ class CreateItemAPIView(generics.CreateAPIView):
     queryset = Item.objects.select_related("storefront", "status")
     throttle_classes = [CreateItemThrottle]
     permission_classes = [IsAuthenticated, IsArtisan]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)

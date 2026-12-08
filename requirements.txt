@@ -8,9 +8,11 @@ black==26.5.1
 certifi==2026.7.22
 charset-normalizer==3.4.9
 click==8.4.2
+cloudinary==1.47.0
 colorama==0.4.6
 dj-database-url==3.1.2
 Django==6.0.6
+django-cloudinary-storage==0.3.0
 django-cors-headers==4.9.0
 django-environ==0.14.0
 django-phonenumber-field==8.4.0
@@ -31,6 +33,7 @@ psycopg2-binary==2.9.12
 PyJWT==2.13.0
 pytokens==0.4.1
 requests==2.34.2
+six==1.17.0
 sqlparse==0.5.5
 twilio==9.11.0
 tzdata==2026.2
