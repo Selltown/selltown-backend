@@ -2,11 +2,12 @@ from django.db import models
 import uuid
 from ...storefronts.models.storefront import Storefront
 from .status import Status
+from ...utils import item_image_upload_path
 
 
 class Item(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    image = models.ImageField(upload_to="items/", blank=True, null=True)
+    image = models.ImageField(upload_to=item_image_upload_path, blank=True, null=True)
     name = models.CharField(max_length=255)
     price = models.DecimalField(max_digits=10, decimal_places=2)
     description = models.TextField(blank=True, null=True)

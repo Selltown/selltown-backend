@@ -45,6 +45,8 @@ INSTALLED_APPS = [
     "rest_framework",
     "rest_framework_simplejwt.token_blacklist",
     "phonenumber_field",
+    "cloudinary_storage",
+    "cloudinary",
     # local
     "apps.users",
     "apps.locations",
@@ -135,14 +137,22 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
+# CLOUDINARY
+CLOUDINARY_STORAGE = {
+    "PREFIX": "",
+}
+
 STORAGES = {
     "default": {
-        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
     },
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
+
+# ENVIRONMENT
+DEPLOYMENT_ENVIRONMENT = env("DEPLOYMENT_ENVIRONMENT", default="development")
 
 
 # REST FRAMEWORK

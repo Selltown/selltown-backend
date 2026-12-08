@@ -19,6 +19,8 @@ from rest_framework.response import Response
 from rest_framework import status
 from .models.storefront_slug import StorefrontSlug
 from django.db.models import Prefetch
+from django.db import transaction, IntegrityError
+from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 
 
 class ListAllStorefrontsAPIView(generics.ListAPIView):
@@ -41,6 +43,7 @@ class CreateStorefrontAPIView(generics.CreateAPIView):
     queryset = Storefront.objects.all()
     permission_classes = [IsAuthenticated, IsArtisan]
     throttle_classes = [CreateStorefrontThrottle]
+    parser_classes = [MultiPartParser, JSONParser, FormParser]
 
     def perform_create(self, serializer):
         artisan = self.request.user.artisan_profile
@@ -50,7 +53,14 @@ class CreateStorefrontAPIView(generics.CreateAPIView):
                 {"detail": "You already have a storefront."}
             )
 
-        serializer.save(artisan=artisan)
+        try:
+            with transaction.atomic():
+                serializer.save(artisan=artisan)
+
+        except IntegrityError:
+            raise serializers.ValidationError(
+                {"detail": "You already have a storefront."}
+            )
 
 
 class UpdateStorefrontAPIView(generics.UpdateAPIView):
