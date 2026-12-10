@@ -61,6 +61,7 @@ class UpdateItemAPIView(generics.UpdateAPIView):
     lookup_field = "pk"
     throttle_classes = [UpdateItemThrottle]
     permission_classes = [IsAuthenticated, IsArtisan]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def get_queryset(self):
         return Item.objects.filter(storefront__artisan__user=self.request.user)

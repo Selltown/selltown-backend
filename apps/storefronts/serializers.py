@@ -4,6 +4,9 @@ from ..locations.models import Location
 from django.db import transaction
 from .utils import generate_unique_slug
 from .models.storefront_slug import StorefrontSlug
+import logging
+
+logger = logging.getLogger(__name__)
 
 # todo: Add logs in all parts of the application without it
 # todo: We have to trigger a phone number verification and a possible duplication check when the user changes his phone number
@@ -99,6 +102,13 @@ class UpdateStorefrontSerializer(serializers.ModelSerializer):
         new_name = validated_data.get("name", instance.name)
         name_changed = new_name != instance.name
 
+        old_image_name = None
+        old_image_storage = None
+
+        if "image" in validated_data and instance.image:
+            old_image_name = instance.image.name
+            old_image_storage = instance.image.storage
+
         if name_changed:
             StorefrontSlug.objects.filter(
                 storefront=instance,
@@ -113,6 +123,21 @@ class UpdateStorefrontSerializer(serializers.ModelSerializer):
                 slug=generate_unique_slug(new_name),
                 is_current=True,
             )
+
+        new_image_name = instance.image.name if instance.image else None
+
+        if old_image_name and old_image_name != new_image_name:
+
+            def delete_old_image():
+                try:
+                    old_image_storage.delete(old_image_name)
+                except Exception:
+                    logger.exception(
+                        "Failed to delete old storefront image: %s",
+                        old_image_name,
+                    )
+
+            transaction.on_commit(delete_old_image)
 
         return instance
 
