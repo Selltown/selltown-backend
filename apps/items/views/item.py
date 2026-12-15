@@ -15,6 +15,7 @@ from django.shortcuts import get_object_or_404
 from ...common.pagination import StandardResultSetPagination
 from ...storefronts.models.storefront_slug import StorefrontSlug
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
+from ...utils import delete_cloudinary_image
 
 
 class CreateItemAPIView(generics.CreateAPIView):
@@ -86,6 +87,10 @@ class DeleteItemAPIView(generics.DestroyAPIView):
 
     def get_queryset(self):
         return Item.objects.filter(storefront__artisan__user=self.request.user)
+
+    def perform_destroy(self, instance):
+        delete_cloudinary_image(instance.image)
+        instance.delete()
 
 
 class AllStorefrontItemsAPIView(generics.ListAPIView):

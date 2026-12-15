@@ -42,3 +42,8 @@ def item_image_upload_path(instance, filename):
     environment = settings.DEPLOYMENT_ENVIRONMENT
 
     return f"{environment}/items/{unique_filename}"
+
+
+def delete_cloudinary_image(image):
+    if image:
+        image.delete(save=False)
