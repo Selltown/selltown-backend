@@ -21,6 +21,7 @@ from .models.storefront_slug import StorefrontSlug
 from django.db.models import Prefetch
 from django.db import transaction, IntegrityError
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
+from ..utils import delete_cloudinary_image
 
 
 class ListAllStorefrontsAPIView(generics.ListAPIView):
@@ -110,6 +111,13 @@ class DeleteStorefrontAPIView(generics.DestroyAPIView):
 
     def get_queryset(self):
         return Storefront.objects.filter(artisan__user=self.request.user)
+
+    def perform_destroy(self, instance):
+        for item in instance.items.all():
+            delete_cloudinary_image(item.image)
+
+        delete_cloudinary_image(instance.image)
+        instance.delete()
 
 
 class CheckStorefrontNameAPIView(APIView):
