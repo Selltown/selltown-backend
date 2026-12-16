@@ -16,6 +16,7 @@ from .views.password_reset import (
     PasswordResetConfirmAPIView,
 )
 from .views.change_password import ChangePasswordAPIView
+from rest_framework_simplejwt.views import TokenRefreshView
 
 urlpatterns = [
     path("register/", CreateUserView.as_view(), name="create-user"),
@@ -41,6 +42,7 @@ urlpatterns = [
         name="password-reset-confirm",
     ),
     path("change-password/", ChangePasswordAPIView.as_view(), name="change-password"),
+    path("token-refresh/", TokenRefreshView.as_view(), name="token-refresh"),
     # verifying a newly updated phone number
     path("send-otp/", OtpDeliveryAPIView.as_view(), name="send-otp"),
     path(
