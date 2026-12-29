@@ -20,7 +20,9 @@ from ...utils import delete_cloudinary_image
 
 class CreateItemAPIView(generics.CreateAPIView):
     serializer_class = CreateItemSerializer
-    queryset = Item.objects.select_related("storefront", "status")
+    queryset = Item.objects.select_related(
+        "storefront", "storefront__artisan__user", "status"
+    )
     throttle_classes = [CreateItemThrottle]
     permission_classes = [IsAuthenticated, IsArtisan]
     parser_classes = [MultiPartParser, FormParser, JSONParser]
@@ -41,7 +43,9 @@ class CreateItemAPIView(generics.CreateAPIView):
 
 class RetrieveItemAPIView(generics.RetrieveAPIView):
     serializer_class = RetrieveItemSerializer
-    queryset = Item.objects.select_related("storefront", "status")
+    queryset = Item.objects.select_related(
+        "storefront", "storefront__artisan__user", "status"
+    )
     lookup_field = "pk"
     throttle_classes = []
     permission_classes = [IsAuthenticated]
@@ -65,7 +69,9 @@ class UpdateItemAPIView(generics.UpdateAPIView):
     parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def get_queryset(self):
-        return Item.objects.filter(storefront__artisan__user=self.request.user)
+        return Item.objects.filter(
+            storefront__artisan__user=self.request.user
+        ).select_related("storefront", "storefront__artisan__user", "status")
 
     def update(self, request, *args, **kwargs):
         partial = kwargs.pop("partial", False)
@@ -105,6 +111,6 @@ class AllStorefrontItemsAPIView(generics.ListAPIView):
         )
         items = Item.objects.filter(
             storefront=storefront_slug.storefront
-        ).select_related("storefront", "status")
+        ).select_related("storefront", "storefront__artisan__user", "status")
 
         return items

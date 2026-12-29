@@ -68,6 +68,9 @@ class ReadItemSerializer(serializers.ModelSerializer):
         read_only=True,
     )
     status_name = serializers.ReadOnlyField(source="status.name")
+    artisan_phone_number = serializers.CharField(
+        source="storefront.artisan.user.phone_number", read_only=True
+    )
 
     class Meta:
         model = Item
@@ -81,4 +84,5 @@ class ReadItemSerializer(serializers.ModelSerializer):
             "price",
             "image",
             "description",
+            "artisan_phone_number",
         ]
